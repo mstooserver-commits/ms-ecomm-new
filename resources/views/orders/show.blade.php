@@ -35,6 +35,16 @@
         <span>₹{{ number_format($order->total, 2) }}</span>
     </div>
 
+    @if($order->carrier || $order->tracking_number)
+        <div class="glass p-6 mb-8">
+            <h2 class="text-xs uppercase tracking-widest text-zinc-500 mb-2">Tracking</h2>
+            <p class="text-sm">{{ $order->carrier }} @if($order->tracking_number) · {{ $order->tracking_number }} @endif</p>
+            @if($order->tracking_url)
+                <a href="{{ $order->tracking_url }}" class="mt-3 inline-block text-sm underline" target="_blank" rel="noopener">Open carrier tracking</a>
+            @endif
+        </div>
+    @endif
+
     <a href="{{ route('orders.invoice', $order) }}" class="inline-block border border-zinc-900 px-6 py-3 text-xs uppercase tracking-widest hover:bg-zinc-900 hover:text-white transition">Download Invoice</a>
 </div>
 @endsection

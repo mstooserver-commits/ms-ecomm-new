@@ -7,6 +7,7 @@ use App\Enums\PaymentGateway;
 use App\Enums\PaymentStatus;
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\ShippingMethod;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\User;
@@ -19,7 +20,7 @@ class CheckoutService
         protected CartService $cartService,
     ) {}
 
-    public function calculateTotals(): array
+    public function calculateTotals(?int $shippingMethodId = null): array
     {
         $cart = $this->cartService->getCart()->load(['items.product', 'items.variant']);
         $subtotal = $cart->subtotal();
@@ -27,13 +28,19 @@ class CheckoutService
         $taxRate = (float) config('shop.tax_rate', 10);
         $taxable = max(0, $subtotal - $discount);
         $tax = round($taxable * ($taxRate / 100), 2);
-        $shipping = $subtotal >= config('shop.free_shipping_threshold', 150) ? 0 : (float) config('shop.shipping_fee', 12.95);
+        $method = $shippingMethodId
+            ? ShippingMethod::query()->where('is_active', true)->find($shippingMethodId)
+            : ShippingMethod::defaultMethod();
+        $shipping = $method
+            ? $method->priceFor($subtotal)
+            : ($subtotal >= config('shop.free_shipping_threshold', 150) ? 0 : (float) config('shop.shipping_fee', 12.95));
 
         return [
             'subtotal' => $subtotal,
             'discount' => $discount,
             'tax' => $tax,
             'shipping' => $shipping,
+            'shipping_method' => $method?->name,
             'total' => max(0, $subtotal - $discount + $tax + $shipping),
             'cart' => $cart,
         ];
@@ -42,7 +49,7 @@ class CheckoutService
     public function placeOrder(array $data): Order
     {
         return DB::transaction(function () use ($data) {
-            $totals = $this->calculateTotals();
+            $totals = $this->calculateTotals(isset($data['shipping_method_id']) ? (int) $data['shipping_method_id'] : null);
             $cart = $totals['cart'];
 
             if ($cart->items->isEmpty()) {
@@ -74,6 +81,7 @@ class CheckoutService
                 'shipping_address' => $data['shipping_address'],
                 'billing_address' => $data['billing_address'] ?? $data['shipping_address'],
                 'notes' => $data['notes'] ?? null,
+                'shipping_method' => $totals['shipping_method'] ?? null,
             ]);
 
             foreach ($cart->items as $item) {

@@ -25,9 +25,10 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer(['layouts.store', 'livewire.store.home-page'], function ($view) {
             $defaults = [
-                'announcement' => 'Luxury & custom furniture · Visit our Mohali showroom',
-                'footer_story' => 'Bespoke furniture made with premium woods, master-applied finishes and lasting comfort in Mohali, Punjab.',
-                'footer_email' => 'hello@msfurnitureworld.com',
+                'announcement' => 'New tech drop · Phone cases, power and accessories',
+                'footer_story' => 'Zorrusso makes phone cases, charging and accessories for everyday carry.',
+                'footer_email' => 'hello@zorrusso.com',
+                'facebook_pixel_id' => '',
                 'footer_phone' => '+91 98886 73566',
                 'whatsapp_number' => '919779696006',
                 'footer_address' => 'Shop No. 5 & 6, Sector 74-A, Mohali, Punjab 160055',

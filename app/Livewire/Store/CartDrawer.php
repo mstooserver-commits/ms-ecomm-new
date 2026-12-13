@@ -3,6 +3,7 @@
 namespace App\Livewire\Store;
 
 use App\Models\Product;
+use App\Models\ShippingMethod;
 use App\Services\CartService;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -64,8 +65,13 @@ class CartDrawer extends Component
         $subtotal = $cart->subtotal();
         $discount = $cartService->calculateDiscount($cart, $subtotal);
         $tax = round(max(0, $subtotal - $discount) * ((float) config('shop.tax_rate') / 100), 2);
-        $threshold = (float) config('shop.free_shipping_threshold');
-        $shipping = $subtotal >= $threshold ? 0 : (float) config('shop.shipping_fee');
+        $method = ShippingMethod::defaultMethod();
+        $threshold = $method && $method->free_over !== null
+            ? (float) $method->free_over
+            : (float) config('shop.free_shipping_threshold');
+        $shipping = $method
+            ? $method->priceFor($subtotal)
+            : ($subtotal >= $threshold ? 0 : (float) config('shop.shipping_fee'));
         $inCart = $cart->items->pluck('product_id');
 
         return view('livewire.store.cart-drawer', [

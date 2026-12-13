@@ -12,6 +12,7 @@ use App\Livewire\Store\CheckoutPage;
 use App\Livewire\Store\HomePage;
 use App\Livewire\Store\ProductShow;
 use App\Livewire\Store\ShopPage;
+use App\Livewire\Store\TrackOrder;
 use App\Livewire\Store\WishlistPage;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,7 @@ Route::get('/collections/all', ShopPage::class)->name('collections.all');
 Route::get('/collections/{collection:slug}', ShopPage::class)->name('collections.show');
 Route::get('/products/{product:slug}', ProductShow::class)->name('products.show');
 Route::get('/cart', CartPage::class)->name('cart');
+Route::get('/track', TrackOrder::class)->name('track');
 Route::get('/checkout', CheckoutPage::class)->name('checkout');
 Route::get('/checkout/success/{order}', [OrderController::class, 'success'])->name('checkout.success');
 Route::get('/wishlist', WishlistPage::class)->middleware('auth')->name('wishlist');

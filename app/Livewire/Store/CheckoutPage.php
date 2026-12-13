@@ -3,6 +3,7 @@
 namespace App\Livewire\Store;
 
 use App\Enums\PaymentGateway;
+use App\Models\ShippingMethod;
 use App\Services\CartService;
 use App\Services\CheckoutService;
 use App\Services\PaymentService;
@@ -15,6 +16,8 @@ class CheckoutPage extends Component
     public array $shipping = [];
 
     public string $paymentMethod = 'cod';
+
+    public ?int $shippingMethodId = null;
 
     public bool $useWallet = false;
 
@@ -36,6 +39,7 @@ class CheckoutPage extends Component
             'postal_code' => '',
             'country' => 'IN',
         ];
+        $this->shippingMethodId = ShippingMethod::defaultMethod()?->id;
     }
 
     public function placeOrder(CheckoutService $checkout, PaymentService $payment, CartService $cart): void
@@ -54,9 +58,11 @@ class CheckoutPage extends Component
             'shipping.phone' => 'required|string|max:20',
             'guestEmail' => Auth::check() ? 'nullable' : 'required|email',
             'paymentMethod' => ['required', Rule::in($allowedPayments)],
+            'shippingMethodId' => 'required|exists:shipping_methods,id',
         ]);
 
         $order = $checkout->placeOrder([
+            'shipping_method_id' => $this->shippingMethodId,
             'shipping_address' => $this->shipping,
             'billing_address' => $this->shipping,
             'payment_method' => $this->paymentMethod,
@@ -106,10 +112,11 @@ class CheckoutPage extends Component
 
     public function render(CheckoutService $checkout)
     {
-        $totals = $checkout->calculateTotals();
+        $totals = $checkout->calculateTotals($this->shippingMethodId);
 
         return view('livewire.store.checkout-page', [
             'totals' => $totals,
+            'shippingMethods' => ShippingMethod::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'stripeEnabled' => filled(config('shop.stripe_secret')),
             'razorpayEnabled' => filled(config('shop.razorpay_key')) && filled(config('shop.razorpay_secret')),
         ])->layout('layouts.store');

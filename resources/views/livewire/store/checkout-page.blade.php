@@ -45,6 +45,24 @@
                     </div>
                 </div>
                 <div>
+                    <label class="text-xs uppercase tracking-widest text-zinc-500 mb-3 block">Shipping method</label>
+                    <div class="space-y-2">
+                        @foreach($shippingMethods as $method)
+                            <label class="flex items-center justify-between gap-3 border border-zinc-200 p-4 cursor-pointer">
+                                <span class="flex items-center gap-3">
+                                    <input type="radio" wire:model.live="shippingMethodId" value="{{ $method->id }}" class="accent-zinc-900">
+                                    <span>
+                                        <span class="block text-sm font-semibold">{{ $method->name }}</span>
+                                        <span class="block text-xs text-zinc-500">{{ $method->eta }}@if($method->description) · {{ $method->description }}@endif</span>
+                                    </span>
+                                </span>
+                                <span class="text-sm">{{ $method->priceFor($totals['subtotal']) > 0 ? '₹'.number_format($method->priceFor($totals['subtotal']), 0) : 'Free' }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('shippingMethodId') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+                </div>
+                <div>
                     <label class="text-xs uppercase tracking-widest text-zinc-500 mb-3 block">Payment Method</label>
                     <div class="space-y-2">
                         <label class="flex items-center gap-3 p-4 border border-zinc-200 cursor-pointer">

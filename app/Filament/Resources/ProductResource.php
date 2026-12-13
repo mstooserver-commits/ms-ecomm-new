@@ -70,6 +70,15 @@ class ProductResource extends Resource
                                             Forms\Components\Select::make('category_id')
                                                 ->relationship('category', 'name')
                                                 ->searchable()
+                                                ->preload()
+                                                ->createOptionForm([
+                                                    Forms\Components\TextInput::make('name')->required(),
+                                                    Forms\Components\TextInput::make('slug')->required(),
+                                                ]),
+                                            Forms\Components\Select::make('vendor_id')
+                                                ->label('Supplier')
+                                                ->relationship('vendor', 'name')
+                                                ->searchable()
                                                 ->preload(),
                                         ]),
                                         Forms\Components\Textarea::make('short_description')

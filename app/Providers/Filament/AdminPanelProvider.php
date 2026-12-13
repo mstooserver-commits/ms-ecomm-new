@@ -68,6 +68,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::BODY_START, fn () => view('filament.hooks.announcement'))
             ->navigationGroups([
                 NavigationGroup::make('Catalog')->icon('heroicon-o-shopping-bag'),
+                NavigationGroup::make('Sales')->icon('heroicon-o-truck'),
                 NavigationGroup::make('Enquiries')->icon('heroicon-o-chat-bubble-left-right'),
                 NavigationGroup::make('Marketing')->icon('heroicon-o-megaphone'),
                 NavigationGroup::make('Content')->icon('heroicon-o-document-text'),

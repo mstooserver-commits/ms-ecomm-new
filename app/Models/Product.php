@@ -63,6 +63,11 @@ class Product extends Model implements HasMedia
         return $this->compare_at_price && $this->compare_at_price > $this->effectivePrice();
     }
 
+    public function vendor(): BelongsTo
+    {
+        return $this->belongsTo(Vendor::class);
+    }
+
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);

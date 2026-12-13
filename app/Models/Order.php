@@ -13,8 +13,8 @@ class Order extends Model
     protected $fillable = [
         'order_number', 'user_id', 'guest_email', 'status', 'payment_status', 'payment_method',
         'currency', 'subtotal', 'discount_amount', 'tax_amount', 'shipping_amount', 'wallet_used',
-        'total', 'coupon_code', 'shipping_address', 'billing_address', 'notes',
-        'tracking_number', 'tracking_url', 'paid_at', 'shipped_at', 'delivered_at',
+        'total', 'coupon_code', 'shipping_address', 'billing_address', 'notes', 'shipping_method',
+        'tracking_number', 'carrier', 'tracking_url', 'paid_at', 'shipped_at', 'delivered_at',
     ];
 
     protected function casts(): array

@@ -3,6 +3,7 @@
 namespace App\Livewire\Store;
 
 use App\Models\CartItem;
+use App\Models\ShippingMethod;
 use App\Services\CartService;
 use Livewire\Component;
 
@@ -47,13 +48,17 @@ class CartPage extends Component
         $cart = $cartService->getCart()->load(['items.product.images', 'items.variant']);
         $subtotal = $cart->subtotal();
         $discount = $cartService->calculateDiscount($cart, $subtotal);
+        $method = ShippingMethod::defaultMethod();
+        $shipping = $method
+            ? $method->priceFor($subtotal)
+            : ($subtotal >= config('shop.free_shipping_threshold') ? 0 : config('shop.shipping_fee'));
 
         return view('livewire.store.cart-page', [
             'cart' => $cart,
             'subtotal' => $subtotal,
             'discount' => $discount,
             'tax' => round(max(0, $subtotal - $discount) * (config('shop.tax_rate') / 100), 2),
-            'shipping' => $subtotal >= config('shop.free_shipping_threshold') ? 0 : config('shop.shipping_fee'),
+            'shipping' => $shipping,
         ])->layout('layouts.store');
     }
 }

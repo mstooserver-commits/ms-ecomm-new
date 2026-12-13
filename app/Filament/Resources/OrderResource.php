@@ -77,6 +77,8 @@ class OrderResource extends Resource
                     ->schema([
                         Forms\Components\KeyValue::make('shipping_address')
                             ->disabled(),
+                        Forms\Components\TextInput::make('shipping_method')->disabled(),
+                        Forms\Components\TextInput::make('carrier')->placeholder('Delhivery, Blue Dart, India Post'),
                         Forms\Components\TextInput::make('tracking_number'),
                         Forms\Components\TextInput::make('tracking_url')
                             ->url(),
