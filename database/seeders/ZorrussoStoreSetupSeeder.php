@@ -13,17 +13,17 @@ class ZorrussoStoreSetupSeeder extends Seeder
 {
     public function run(): void
     {
-        Brand::where('name', 'MS Furniture')->update(['name' => 'Zorrusso']);
+        Brand::where('name', 'zorrusso')->update(['name' => 'Zorrusso']);
 
         Product::query()
             ->where(function ($query) {
-                $query->where('meta_title', 'like', '%MS Furniture%')
+                $query->where('meta_title', 'like', '%zorrusso%')
                     ->orWhere('meta_title', 'like', '%| MSF%');
             })
             ->get()
             ->each(function (Product $product) {
                 $product->meta_title = str_replace(
-                    ['MS Furniture', '| MSF'],
+                    ['zorrusso', '| MSF'],
                     ['Zorrusso', '| Zorrusso'],
                     (string) $product->meta_title
                 );
@@ -32,13 +32,13 @@ class ZorrussoStoreSetupSeeder extends Seeder
 
         Setting::query()->get()->each(function (Setting $setting) {
             $value = (string) $setting->value;
-            $next = str_replace(['MS Furniture', 'msfurnitureworld.com'], ['Zorrusso', 'zorrusso.com'], $value);
+            $next = str_replace(['zorrusso', 'msfurnitureworld.com'], ['Zorrusso', 'zorrusso.com'], $value);
 
             if ($setting->key === 'footer_story' && str_contains(strtolower($value), 'furniture')) {
                 $next = 'Zorrusso makes phone cases, charging and accessories for everyday carry.';
             }
 
-            if ($setting->key === 'about_content' && str_contains($value, 'MS Furniture')) {
+            if ($setting->key === 'about_content' && str_contains($value, 'zorrusso')) {
                 $next = 'Zorrusso makes phone cases, charging and accessories from Mohali, Punjab.';
             }
 

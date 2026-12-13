@@ -29,7 +29,7 @@ class ShopifyCatalogSeeder extends Seeder
         ])->update(['is_active' => false]);
         Category::whereIn('slug', ['living-room', 'dining', 'bedroom', 'lighting'])->update(['is_active' => false, 'is_featured' => false]);
 
-        $brand = Brand::updateOrCreate(['slug' => 'ms-furniture'], ['name' => 'MS Furniture', 'is_active' => true]);
+        $brand = Brand::updateOrCreate(['slug' => 'ms-furniture'], ['name' => 'zorrusso', 'is_active' => true]);
         $categories = collect([
             'chairs' => ['Chairs', 'https://4zgwrv-td.myshopify.com/cdn/shop/collections/make-design-of-chair-more-royal.png?v=1769484765&width=1000'],
             'sofas' => ['Sofas', 'https://4zgwrv-td.myshopify.com/cdn/shop/collections/change-fabric-color-from-blue-to-pista-light-greaan-and-cream-with-royal-prints-on-sofa.png?v=1769483918&width=1000'],
@@ -74,15 +74,15 @@ class ShopifyCatalogSeeder extends Seeder
                 'sku' => 'MSF-'.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT),
                 'brand_id' => $brand->id,
                 'category_id' => $categories[$category]->id,
-                'short_description' => 'A handcrafted MS Furniture design, customisable in material, colour, polish and dimensions.',
-                'description' => 'Made by MS Furniture using selected materials and skilled craftsmanship. Contact our design team for configuration, upholstery, finish and made-to-measure options.',
+                'short_description' => 'A handcrafted zorrusso design, customisable in material, colour, polish and dimensions.',
+                'description' => 'Made by zorrusso using selected materials and skilled craftsmanship. Contact our design team for configuration, upholstery, finish and made-to-measure options.',
                 'specifications' => 'Custom sizes and finishes available. Final material and dimensions are confirmed before production.',
                 'shipping_info' => 'Delivery timing and charges are confirmed according to product, location and customisation.',
                 'price' => $price, 'stock' => 10, 'is_active' => true,
                 'is_featured' => $index < 8, 'is_new_arrival' => $index < 8, 'is_best_seller' => in_array($index, [8, 15, 20], true),
                 'available_colors' => ['Natural Teak', 'Walnut', 'Custom Finish'],
-                'meta_title' => $name.' | MS Furniture',
-                'meta_description' => 'Explore '.$name.' by MS Furniture. Custom materials, finishes and dimensions available from our Mohali showroom.',
+                'meta_title' => $name.' | zorrusso',
+                'meta_description' => 'Explore '.$name.' by zorrusso. Custom materials, finishes and dimensions available from our Mohali showroom.',
             ]);
             ProductImage::updateOrCreate(['product_id' => $product->id, 'is_primary' => true], ['path' => $image, 'alt' => $name, 'sort_order' => 0]);
             ProductVariant::updateOrCreate(['sku' => $product->sku.'-STD'], ['product_id' => $product->id, 'color' => 'Custom finish', 'price' => $price, 'stock' => 10, 'is_active' => true]);
@@ -97,7 +97,7 @@ class ShopifyCatalogSeeder extends Seeder
             'footer_phone' => '+91 98886 73566',
             'whatsapp_number' => '919779696006',
             'footer_address' => 'Shop No. 5 & 6, Sector 74-A, Mohali, Punjab 160055',
-            'about_content' => 'MS Furniture creates luxury and custom furniture for homes, hotels and statement interiors from Mohali, Punjab.',
+            'about_content' => 'zorrusso creates luxury and custom furniture for homes, hotels and statement interiors from Mohali, Punjab.',
         ];
         foreach ($settings as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['group' => 'store', 'value' => $value, 'type' => 'text']);
