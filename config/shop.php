@@ -1,8 +1,9 @@
 <?php
 
 return [
-    'name' => env('SHOP_NAME', 'Zorrusso'),
-    'tagline' => env('SHOP_TAGLINE', 'Tech accessories'),
+    // Keep the public brand fixed even when a server has stale environment values.
+    'name' => 'Zorrusso',
+    'tagline' => 'Tech accessories',
     'currency' => env('SHOP_CURRENCY', 'INR'),
     'currency_symbol' => env('SHOP_CURRENCY_SYMBOL', '₹'),
     'tax_rate' => env('SHOP_TAX_RATE', 18),

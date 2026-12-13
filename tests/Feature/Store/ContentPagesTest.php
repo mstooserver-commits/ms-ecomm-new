@@ -32,6 +32,9 @@ class ContentPagesTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
+            ->assertSee('<title>Zorrusso — Tech accessories</title>', false)
+            ->assertSee('images/brand/favicon.png', false)
+            ->assertDontSee('MS Furniture')
             ->assertSee('Everyday tech')
             ->assertSee('Phone Cases')
             ->assertSee('Shop All Tech');
