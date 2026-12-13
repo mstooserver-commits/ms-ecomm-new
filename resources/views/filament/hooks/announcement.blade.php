@@ -1,3 +1,3 @@
 <div class="msf-admin-bar">
-    <span><strong>{{ config('shop.name', 'Zorrusso') }}</strong> · Tech accessories · Admin</span>
+    <span><strong>MS Furniture</strong> · Furniture · Admin</span>
 </div>

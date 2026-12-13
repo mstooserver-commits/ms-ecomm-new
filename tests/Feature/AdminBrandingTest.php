@@ -10,12 +10,13 @@ class AdminBrandingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_login_uses_the_zorrusso_branding(): void
+    public function test_admin_login_uses_the_ms_furniture_branding(): void
     {
         $this->get('/admin/login')
             ->assertOk()
-            ->assertSee('Zorrusso')
-            ->assertSee('images/brand/zorrusso-logo.png', false)
+            ->assertSee('MS Furniture')
+            ->assertSee('images/ms-furniture-logo.svg', false)
+            ->assertDontSee('images/brand/zorrusso-logo.png', false)
             ->assertSee('css/admin-theme.css', false);
     }
 
