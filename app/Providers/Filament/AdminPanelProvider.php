@@ -28,10 +28,10 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('MS Furniture')
-            ->brandLogo(asset('images/ms-furniture-logo.svg'))
-            ->brandLogoHeight('3rem')
-            ->favicon(asset('images/ms-furniture-logo.svg'))
+            ->brandName('Zorrusso')
+            ->brandLogo(asset('images/brand/zorrusso-logo.png'))
+            ->brandLogoHeight('1.75rem')
+            ->favicon(asset('images/brand/favicon.png'))
             ->colors([
                 'primary' => [
                     50 => '#f7f7f7',

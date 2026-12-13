@@ -1,3 +1,3 @@
 <div class="msf-admin-bar">
-    <span><strong>MS Furniture</strong> · Furniture · Admin</span>
+    <span><strong>Zorrusso</strong> · Tech accessories · Admin</span>
 </div>
