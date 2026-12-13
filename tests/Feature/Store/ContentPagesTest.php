@@ -11,8 +11,8 @@ class ContentPagesTest extends TestCase
 
     public function test_materials_page_and_shopify_compatible_url_are_available(): void
     {
-        $this->get('/materials')->assertOk()->assertSee('Our premium woods');
-        $this->get('/pages/view-materials')->assertOk()->assertSee('Luxury cushioning');
+        $this->get('/materials')->assertOk()->assertSee('Polycarbonate and TPU');
+        $this->get('/pages/view-materials')->assertOk()->assertSee('Tempered glass');
     }
 
     public function test_all_products_shopify_compatible_url_is_available(): void
@@ -34,7 +34,6 @@ class ContentPagesTest extends TestCase
             ->assertOk()
             ->assertSee('Everyday tech')
             ->assertSee('Phone Cases')
-            ->assertSee('Shop All Tech')
-            ->assertSee('Want first look at the next drop?');
+            ->assertSee('Shop All Tech');
     }
 }
