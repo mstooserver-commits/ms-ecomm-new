@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('shop.name', 'Zorrusso') }} — {{ config('shop.tagline') }}</title>
+        <title>Zorrusso — Tech accessories</title>
         <link rel="icon" href="{{ asset('images/brand/favicon.png') }}">
 
         <!-- Fonts -->

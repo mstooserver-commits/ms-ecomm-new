@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? config('shop.name') }} — {{ config('shop.tagline') }}</title>
+    <title>Zorrusso — Tech accessories</title>
     <meta name="description" content="Zorrusso phone cases, charging and accessories.">
     <link rel="icon" href="{{ asset('images/brand/favicon.png') }}">
     <link rel="canonical" href="{{ url()->current() }}">
-    <meta property="og:title" content="{{ $title ?? config('shop.name') }}">
+    <meta property="og:title" content="Zorrusso">
     <meta property="og:description" content="Zorrusso phone cases, charging and accessories.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
