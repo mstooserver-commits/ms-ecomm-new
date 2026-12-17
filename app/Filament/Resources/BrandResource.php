@@ -34,7 +34,12 @@ class BrandResource extends Resource
                 Forms\Components\FileUpload::make('logo')
                     ->image()
                     ->directory('brands')
-                    ->disk('public'),
+                    ->disk('public')
+                    ->visibility('public')
+                    ->maxSize(2048)
+                    ->imageResizeMode('contain')
+                    ->imageResizeTargetWidth('800')
+                    ->imageResizeUpscale(false),
                 Forms\Components\Toggle::make('is_active')->default(true),
                 Forms\Components\TextInput::make('sort_order')->numeric()->default(0),
             ]);

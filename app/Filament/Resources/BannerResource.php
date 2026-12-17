@@ -37,8 +37,13 @@ class BannerResource extends Resource
                         ->image()
                         ->directory('banners')
                         ->disk('public')
+                        ->visibility('public')
+                        ->maxSize(8192)
+                        ->imageResizeMode('contain')
+                        ->imageResizeTargetWidth('1920')
+                        ->imageResizeUpscale(false)
                         ->required()
-                        ->helperText('Square or portrait photo. JPG or WebP. This is the slider image.'),
+                        ->helperText('JPG, PNG or WebP. Large photos are reduced to 1920px before upload.'),
                     Forms\Components\TextInput::make('link')->placeholder('/shop')->helperText('Where the button goes. /shop is fine.'),
                     Forms\Components\TextInput::make('button_text')->default('Shop now'),
                 ]),

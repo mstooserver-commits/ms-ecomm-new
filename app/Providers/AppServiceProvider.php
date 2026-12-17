@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Category;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (! $this->app->runningInConsole()) {
+            $request = request();
+            $host = $request->getHost();
+
+            if (! in_array($host, ['localhost', '127.0.0.1'], true)) {
+                $secure = $request->isSecure() || $request->header('x-forwarded-proto') === 'https';
+                URL::forceScheme($secure ? 'https' : 'http');
+                URL::forceRootUrl(($secure ? 'https' : 'http').'://'.$request->getHttpHost());
+            }
+        }
+
         View::composer(['layouts.store', 'livewire.store.home-page'], function ($view) {
             $defaults = [
                 'announcement' => 'The festive edit is here · Free shipping on orders over ₹15,000',

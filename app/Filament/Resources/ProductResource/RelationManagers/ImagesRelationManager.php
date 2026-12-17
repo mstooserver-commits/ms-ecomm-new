@@ -21,20 +21,15 @@ class ImagesRelationManager extends RelationManager
         return $form->schema([
             Forms\Components\FileUpload::make('path')
                 ->label('Image')
-                ->acceptedFileTypes([
-                    'image/jpeg',
-                    'image/png',
-                    'image/webp',
-                    'image/gif',
-                    'image/avif',
-                    'image/jfif',
-                    'application/octet-stream',
-                ])
+                ->image()
                 ->disk('public')
                 ->directory('products')
                 ->visibility('public')
-                ->imageEditor()
-                ->helperText('JPG, PNG, WebP, GIF or AVIF. Recommended: 1200 × 1500px.')
+                ->maxSize(8192)
+                ->imageResizeMode('contain')
+                ->imageResizeTargetWidth('1400')
+                ->imageResizeUpscale(false)
+                ->helperText('JPG, PNG or WebP. Large photos are reduced before upload.')
                 ->required()
                 ->columnSpanFull(),
             Forms\Components\TextInput::make('alt')

@@ -42,6 +42,11 @@ class BlogResource extends Resource
                         ->image()
                         ->directory('blog')
                         ->disk('public')
+                        ->visibility('public')
+                        ->maxSize(4096)
+                        ->imageResizeMode('contain')
+                        ->imageResizeTargetWidth('1600')
+                        ->imageResizeUpscale(false)
                         ->columnSpanFull(),
                     Forms\Components\Textarea::make('excerpt')->rows(2)->columnSpanFull(),
                     Forms\Components\RichEditor::make('content')->required()->columnSpanFull(),

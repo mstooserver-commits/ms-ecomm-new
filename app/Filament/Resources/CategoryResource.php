@@ -42,6 +42,11 @@ class CategoryResource extends Resource
                         ->image()
                         ->directory('categories')
                         ->disk('public')
+                        ->visibility('public')
+                        ->maxSize(4096)
+                        ->imageResizeMode('contain')
+                        ->imageResizeTargetWidth('1200')
+                        ->imageResizeUpscale(false)
                         ->columnSpanFull(),
                     Forms\Components\Grid::make(3)->schema([
                         Forms\Components\Toggle::make('is_active')->default(true),
