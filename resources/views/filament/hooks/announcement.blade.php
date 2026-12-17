@@ -1,3 +1,3 @@
 <div class="msf-admin-bar">
-    <span><strong>Zorrusso</strong> · Tech accessories · Admin</span>
+    <span><strong>Zorrusso</strong> · Ethnicwear · Admin</span>
 </div>

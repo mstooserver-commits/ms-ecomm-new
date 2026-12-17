@@ -41,6 +41,10 @@ class PaymentService
             'receipt' => $order->order_number,
             'amount' => (int) round($order->total * 100),
             'currency' => $order->currency,
+            'notes' => [
+                'store_order' => $order->order_number,
+                'mode' => (string) config('shop.razorpay_mode', 'test'),
+            ],
         ]);
 
         Payment::create([
@@ -68,14 +72,50 @@ class PaymentService
             'paid_at' => now(),
         ]);
 
-        Payment::updateOrCreate(
-            ['order_id' => $order->id, 'gateway' => $gateway->value],
-            [
-                'transaction_id' => $transactionId,
-                'amount' => $order->total,
-                'currency' => $order->currency,
-                'status' => PaymentStatus::Paid->value,
-            ]
-        );
+        $payment = Payment::firstOrNew([
+            'order_id' => $order->id,
+            'gateway' => $gateway->value,
+        ]);
+        $meta = $payment->meta ?? [];
+        if ($transactionId && str_starts_with($transactionId, 'pay_')) {
+            $meta['payment_id'] = $transactionId;
+        }
+        $payment->fill([
+            'transaction_id' => $payment->transaction_id ?: $transactionId,
+            'amount' => $order->total,
+            'currency' => $order->currency,
+            'status' => PaymentStatus::Paid->value,
+            'meta' => $meta,
+        ])->save();
+    }
+
+    public function refund(Order $order, ?float $amount = null): array
+    {
+        $payment = $order->payments()->where('gateway', PaymentGateway::Razorpay->value)->latest()->first();
+        $paymentId = $payment?->meta['payment_id'] ?? null;
+
+        if (! $payment || ! $paymentId) {
+            return ['ok' => false, 'message' => 'No captured Razorpay payment is stored for this order.'];
+        }
+
+        if (! filled(config('shop.razorpay_key')) || ! filled(config('shop.razorpay_secret'))) {
+            return ['ok' => false, 'message' => 'Razorpay secret credentials are not configured.'];
+        }
+
+        $api = new RazorpayApi(config('shop.razorpay_key'), config('shop.razorpay_secret'));
+        $paise = (int) round(($amount ?? (float) $order->total) * 100);
+        $refund = $api->payment->fetch($paymentId)->refund(['amount' => $paise]);
+        $meta = $payment->meta ?? [];
+        $meta['refunds'] = array_merge($meta['refunds'] ?? [], [$refund->toArray()]);
+        $payment->update([
+            'status' => PaymentStatus::Refunded->value,
+            'meta' => $meta,
+        ]);
+        $order->update([
+            'payment_status' => PaymentStatus::Refunded,
+            'status' => \App\Enums\OrderStatus::Refunded,
+        ]);
+
+        return ['ok' => true, 'refund' => $refund->toArray()];
     }
 }

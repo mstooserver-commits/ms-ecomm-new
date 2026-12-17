@@ -25,8 +25,8 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer(['layouts.store', 'livewire.store.home-page'], function ($view) {
             $defaults = [
-                'announcement' => 'New tech drop · Phone cases, power and accessories',
-                'footer_story' => 'Zorrusso makes phone cases, charging and accessories for everyday carry.',
+                'announcement' => 'The festive edit is here · Free shipping on orders over ₹15,000',
+                'footer_story' => 'Zorrusso is a house of ethnic suits, festive wear and fashion accessories.',
                 'footer_email' => 'hello@zorrusso.com',
                 'facebook_pixel_id' => '',
                 'footer_phone' => '+91 98886 73566',
@@ -44,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $categories = Schema::hasTable('categories')
-                ? Category::active()->orderBy('sort_order')->orderBy('name')->get()
+                ? Category::active()->with(['subcategories' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order')])->orderBy('sort_order')->orderBy('name')->get()
                 : collect();
 
             $view->with('storeSettings', $defaults);

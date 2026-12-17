@@ -78,7 +78,7 @@
                         @if($razorpayEnabled)
                             <label class="flex items-center gap-3 p-4 border border-zinc-200 cursor-pointer">
                                 <input type="radio" wire:model="paymentMethod" value="razorpay" class="accent-zinc-900">
-                                <span class="text-sm">Razorpay</span>
+                                <span class="text-sm">Pay online · UPI, cards, net banking, wallets</span>
                             </label>
                         @endif
                     </div>
@@ -97,7 +97,7 @@
                 <div class="space-y-3 text-sm mb-6">
                     <div class="flex justify-between"><span class="text-zinc-500">Subtotal</span><span>₹{{ number_format($totals['subtotal'], 2) }}</span></div>
                     @if($totals['discount'] > 0)<div class="flex justify-between text-emerald-700"><span>Discount</span><span>−₹{{ number_format($totals['discount'], 2) }}</span></div>@endif
-                    <div class="flex justify-between"><span class="text-zinc-500">Tax</span><span>₹{{ number_format($totals['tax'], 2) }}</span></div>
+                    <div class="flex justify-between"><span class="text-zinc-500">GST {{ ($totals['tax_inclusive'] ?? false) ? '(included)' : '' }}</span><span>₹{{ number_format($totals['tax'], 2) }}</span></div>
                     <div class="flex justify-between"><span class="text-zinc-500">Shipping</span><span>₹{{ number_format($totals['shipping'], 2) }}</span></div>
                     <div class="flex justify-between text-xl font-semibold pt-3 border-t border-zinc-200">
                         <span>Total</span><span>₹{{ number_format($totals['total'], 2) }}</span>
@@ -122,7 +122,8 @@
                 order_id: data.order_id,
                 name: data.name,
                 prefill: { email: data.email || '', contact: data.phone || '' },
-                theme: { color: '#111111' },
+                theme: { color: '#732E3E' },
+                config: { display: { preferences: { show_default_blocks: true } } },
                 handler: response => $wire.confirmRazorpay(
                     response.razorpay_payment_id,
                     response.razorpay_order_id,

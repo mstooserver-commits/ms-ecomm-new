@@ -3,10 +3,15 @@
 return [
     // Keep the public brand fixed even when a server has stale environment values.
     'name' => 'Zorrusso',
-    'tagline' => 'Tech accessories',
+    'tagline' => 'Ethnicwear & accessories',
     'currency' => env('SHOP_CURRENCY', 'INR'),
     'currency_symbol' => env('SHOP_CURRENCY_SYMBOL', '₹'),
-    'tax_rate' => env('SHOP_TAX_RATE', 18),
+    'tax_rate' => env('SHOP_TAX_RATE', 5),
+    'tax_inclusive' => env('SHOP_TAX_INCLUSIVE', true),
+    'gst_slabs' => [
+        ['max' => 1000, 'rate' => 5],
+        ['max' => null, 'rate' => 12],
+    ],
     'shipping_fee' => env('SHOP_SHIPPING_FEE', 499),
     'free_shipping_threshold' => env('SHOP_FREE_SHIPPING', 15000),
     'reward_points_per_dollar' => env('SHOP_POINTS_PER_DOLLAR', 1),
@@ -15,6 +20,8 @@ return [
     'stripe_webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     'razorpay_key' => env('RAZORPAY_KEY'),
     'razorpay_secret' => env('RAZORPAY_SECRET'),
+    'razorpay_webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
+    'razorpay_mode' => env('RAZORPAY_MODE', 'test'),
     'google_client_id' => env('GOOGLE_CLIENT_ID'),
     'google_client_secret' => env('GOOGLE_CLIENT_SECRET'),
     'google_analytics_id' => env('GOOGLE_ANALYTICS_ID'),

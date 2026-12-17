@@ -7,10 +7,11 @@ use App\Enums\PaymentGateway;
 use App\Enums\PaymentStatus;
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\ShippingMethod;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -25,25 +26,59 @@ class CheckoutService
         $cart = $this->cartService->getCart()->load(['items.product', 'items.variant']);
         $subtotal = $cart->subtotal();
         $discount = $this->cartService->calculateDiscount($cart, $subtotal);
-        $taxRate = (float) config('shop.tax_rate', 10);
-        $taxable = max(0, $subtotal - $discount);
-        $tax = round($taxable * ($taxRate / 100), 2);
+        $tax = $this->gstAmount($cart, $subtotal, $discount);
         $method = $shippingMethodId
             ? ShippingMethod::query()->where('is_active', true)->find($shippingMethodId)
             : ShippingMethod::defaultMethod();
-        $shipping = $method
-            ? $method->priceFor($subtotal)
-            : ($subtotal >= config('shop.free_shipping_threshold', 150) ? 0 : (float) config('shop.shipping_fee', 12.95));
+        $shipping = $subtotal <= 0
+            ? 0
+            : ($method
+                ? $method->priceFor($subtotal)
+                : ($subtotal >= config('shop.free_shipping_threshold', 150) ? 0 : (float) config('shop.shipping_fee', 12.95)));
+
+        $taxExtra = config('shop.tax_inclusive') ? 0 : $tax;
 
         return [
             'subtotal' => $subtotal,
             'discount' => $discount,
             'tax' => $tax,
+            'tax_inclusive' => (bool) config('shop.tax_inclusive'),
             'shipping' => $shipping,
             'shipping_method' => $method?->name,
-            'total' => max(0, $subtotal - $discount + $tax + $shipping),
+            'total' => max(0, $subtotal - $discount + $taxExtra + $shipping),
             'cart' => $cart,
         ];
+    }
+
+    public function gstAmount($cart, float $subtotal, float $discount): float
+    {
+        if ($subtotal <= 0) {
+            return 0;
+        }
+
+        $ratio = max(0, $subtotal - $discount) / $subtotal;
+        $tax = 0;
+
+        foreach ($cart->items as $item) {
+            $line = (float) $item->unit_price * $item->quantity * $ratio;
+            $rate = $this->gstRate((float) $item->unit_price);
+            $tax += config('shop.tax_inclusive')
+                ? $line - ($line * 100 / (100 + $rate))
+                : $line * ($rate / 100);
+        }
+
+        return round($tax, 2);
+    }
+
+    public function gstRate(float $unitPrice): float
+    {
+        foreach (config('shop.gst_slabs', []) as $slab) {
+            if ($slab['max'] === null || $unitPrice <= (float) $slab['max']) {
+                return (float) $slab['rate'];
+            }
+        }
+
+        return (float) config('shop.tax_rate', 5);
     }
 
     public function placeOrder(array $data): Order
@@ -85,6 +120,20 @@ class CheckoutService
             ]);
 
             foreach ($cart->items as $item) {
+                $product = Product::query()->whereKey($item->product_id)->lockForUpdate()->first();
+                $variant = $item->product_variant_id
+                    ? ProductVariant::query()->whereKey($item->product_variant_id)->lockForUpdate()->first()
+                    : null;
+
+                if (! $product || ! $product->is_active) {
+                    throw new \RuntimeException('A product in your bag is no longer available.');
+                }
+
+                $available = $variant ? (int) $variant->stock : (int) $product->stock;
+                if ($available < $item->quantity) {
+                    throw new \RuntimeException($product->name.' does not have enough stock.');
+                }
+
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item->product_id,

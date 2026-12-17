@@ -29,22 +29,22 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('Zorrusso')
-            ->brandLogo(asset('images/brand/zorrusso-logo.png'))
-            ->brandLogoHeight('1.75rem')
+            ->brandLogo(asset('images/brand/logo.png'))
+            ->brandLogoHeight('2.25rem')
             ->favicon(asset('images/brand/favicon.png'))
             ->colors([
                 'primary' => [
-                    50 => '#f7f7f7',
-                    100 => '#eeff99',
-                    200 => '#e7e7e7',
-                    300 => '#d0d0d0',
-                    400 => '#8d8d8d',
-                    500 => '#111111',
-                    600 => '#111111',
-                    700 => '#000000',
-                    800 => '#000000',
-                    900 => '#000000',
-                    950 => '#000000',
+                    50 => '#faf7f1',
+                    100 => '#f3e6ea',
+                    200 => '#e4c9d1',
+                    300 => '#d0a3b0',
+                    400 => '#b06a7c',
+                    500 => '#732E3E',
+                    600 => '#732E3E',
+                    700 => '#50212A',
+                    800 => '#50212A',
+                    900 => '#312420',
+                    950 => '#312420',
                 ],
                 'gray' => [
                     50 => '#fafafa',

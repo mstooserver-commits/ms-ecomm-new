@@ -7,7 +7,10 @@ use App\Enums\PaymentStatus;
 use App\Filament\Resources\OrderResource\Pages;
 use App\Filament\Resources\OrderResource\RelationManagers\ItemsRelationManager;
 use App\Models\Order;
+use App\Services\PaymentService;
+use App\Services\ShipBestService;
 use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -140,6 +143,31 @@ class OrderResource extends Resource
                     ->icon('heroicon-o-document-arrow-down')
                     ->url(fn (Order $record): string => route('orders.invoice', $record))
                     ->openUrlInNewTab(),
+                Tables\Actions\Action::make('refund')
+                    ->label('Refund')
+                    ->visible(fn (Order $record): bool => $record->payment_method === 'razorpay' && $record->payment_status === PaymentStatus::Paid)
+                    ->requiresConfirmation()
+                    ->action(function (Order $record, PaymentService $payments): void {
+                        $result = $payments->refund($record);
+                        $notice = Notification::make()->title($result['ok'] ?? false ? 'Refund sent to Razorpay' : ($result['message'] ?? 'Refund failed'));
+                        ($result['ok'] ?? false) ? $notice->success() : $notice->danger();
+                        $notice->send();
+                    }),
+                Tables\Actions\Action::make('ship')
+                    ->label('Create shipment')
+                    ->action(function (Order $record, ShipBestService $shipping): void {
+                        $result = $shipping->createShipment($record);
+                        if ($result['ok'] ?? false) {
+                            $body = $result['body'] ?? [];
+                            $record->update([
+                                'shipbest_shipment_id' => $body['shipment_id'] ?? $record->shipbest_shipment_id,
+                                'awb_number' => $body['awb'] ?? $body['awb_number'] ?? $record->awb_number,
+                                'tracking_number' => $body['awb'] ?? $body['awb_number'] ?? $record->tracking_number,
+                                'shipment_meta' => $body,
+                            ]);
+                        }
+                        Notification::make()->title($result['message'] ?? 'Shipment')->send();
+                    }),
             ]);
     }
 

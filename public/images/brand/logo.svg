@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 48" fill="none" role="img" aria-label="Zorrusso">
+  <circle cx="18" cy="24" r="16" stroke="#732E3E" stroke-width="1.2"/>
+  <path d="M11 16 H25 L11 32 H25" stroke="#732E3E" stroke-width="1.4" fill="none"/>
+  <text x="44" y="32" fill="#732E3E" font-family="Georgia, 'Times New Roman', serif" font-size="26" letter-spacing="4">ZORRUSSO</text>
+</svg>

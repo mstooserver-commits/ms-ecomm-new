@@ -8,6 +8,7 @@ use App\Services\CartService;
 use App\Services\CheckoutService;
 use App\Services\PaymentService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
@@ -48,6 +49,14 @@ class CheckoutPage extends Component
         if (filled(config('shop.stripe_secret'))) $allowedPayments[] = PaymentGateway::Stripe->value;
         if (filled(config('shop.razorpay_key')) && filled(config('shop.razorpay_secret'))) $allowedPayments[] = PaymentGateway::Razorpay->value;
 
+        $rateKey = 'checkout:'.request()->ip();
+        if (RateLimiter::tooManyAttempts($rateKey, 8)) {
+            $this->addError('paymentMethod', 'Too many checkout attempts. Please wait a minute.');
+
+            return;
+        }
+        RateLimiter::hit($rateKey, 60);
+
         $this->validate([
             'shipping.first_name' => 'required|string|max:100',
             'shipping.last_name' => 'required|string|max:100',
@@ -61,15 +70,21 @@ class CheckoutPage extends Component
             'shippingMethodId' => 'required|exists:shipping_methods,id',
         ]);
 
-        $order = $checkout->placeOrder([
-            'shipping_method_id' => $this->shippingMethodId,
-            'shipping_address' => $this->shipping,
-            'billing_address' => $this->shipping,
-            'payment_method' => $this->paymentMethod,
-            'guest_email' => $this->guestEmail,
-            'notes' => $this->notes,
-            'use_wallet' => $this->useWallet,
-        ]);
+        try {
+            $order = $checkout->placeOrder([
+                'shipping_method_id' => $this->shippingMethodId,
+                'shipping_address' => $this->shipping,
+                'billing_address' => $this->shipping,
+                'payment_method' => $this->paymentMethod,
+                'guest_email' => $this->guestEmail,
+                'notes' => $this->notes,
+                'use_wallet' => $this->useWallet,
+            ]);
+        } catch (\RuntimeException $exception) {
+            $this->addError('paymentMethod', $exception->getMessage());
+
+            return;
+        }
 
         if ($this->paymentMethod === PaymentGateway::Stripe->value) {
             $session = $payment->createStripeSession(

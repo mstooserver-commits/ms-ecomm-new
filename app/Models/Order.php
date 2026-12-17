@@ -14,7 +14,8 @@ class Order extends Model
         'order_number', 'user_id', 'guest_email', 'status', 'payment_status', 'payment_method',
         'currency', 'subtotal', 'discount_amount', 'tax_amount', 'shipping_amount', 'wallet_used',
         'total', 'coupon_code', 'shipping_address', 'billing_address', 'notes', 'shipping_method',
-        'tracking_number', 'carrier', 'tracking_url', 'paid_at', 'shipped_at', 'delivered_at',
+        'tracking_number', 'carrier', 'tracking_url', 'awb_number', 'shipbest_shipment_id',
+        'shipment_meta', 'paid_at', 'shipped_at', 'delivered_at',
     ];
 
     protected function casts(): array
@@ -30,6 +31,7 @@ class Order extends Model
             'total' => 'decimal:2',
             'shipping_address' => 'array',
             'billing_address' => 'array',
+            'shipment_meta' => 'array',
             'paid_at' => 'datetime',
             'shipped_at' => 'datetime',
             'delivered_at' => 'datetime',

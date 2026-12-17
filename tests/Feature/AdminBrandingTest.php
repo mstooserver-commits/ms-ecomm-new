@@ -15,7 +15,7 @@ class AdminBrandingTest extends TestCase
         $this->get('/admin/login')
             ->assertOk()
             ->assertSee('Zorrusso')
-            ->assertSee('images/brand/zorrusso-logo.png', false)
+            ->assertSee('images/brand/logo.png', false)
             ->assertDontSee('images/ms-furniture-logo.svg', false)
             ->assertSee('css/admin-theme.css', false);
     }

@@ -8,13 +8,18 @@
 <article {{ $attributes->merge(['class' => 'group']) }}>
     <div class="relative">
         <a href="{{ route('products.show', $product) }}" class="relative block aspect-[4/5] overflow-hidden rounded-[3px] bg-[#f4f4f4]">
-            <img src="{{ $image }}" alt="{{ $product->name }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.035]" loading="lazy">
+            <img src="{{ $image }}" alt="{{ $product->name }}" class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" loading="lazy">
+            @if($actions)
+                <span class="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100">
+                    <button type="button" wire:click.prevent="preview({{ $product->id }})" class="w-full bg-white/95 py-2 text-[11px] font-semibold uppercase tracking-[.14em] text-[#732E3E]">Quick view</button>
+                </span>
+            @endif
             <span class="absolute left-3 top-3 flex flex-col items-start gap-1 text-[10px] font-bold uppercase">
             @if($product->is_best_seller)
                 <span class="text-[#1f9d4a]">Best seller</span>
             @endif
             @if($off > 0)
-                <span class="rounded-sm bg-[#ecff75] px-2 py-1 text-black">{{ $off }}% off</span>
+                <span class="rounded-sm bg-[#732E3E] px-2 py-1 text-white">{{ $off }}% off</span>
             @elseif($product->is_new_arrival)
                 <span class="bg-black px-1.5 py-0.5 text-white">New</span>
             @endif
@@ -34,7 +39,7 @@
         <p class="mt-1 text-[13px]">
             @if($product->isOnSale())
                 <span class="mr-1 text-[12px] text-black/40 line-through">₹{{ number_format($product->compare_at_price, 0) }}</span>
-                <span class="font-semibold text-[#e23b3b]">₹{{ number_format($product->effectivePrice(), 0) }}</span>
+                <span class="font-semibold text-[#732E3E]">₹{{ number_format($product->effectivePrice(), 0) }}</span>
             @else
                 <span class="font-semibold">₹{{ number_format($product->effectivePrice(), 0) }}</span>
             @endif

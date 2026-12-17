@@ -6,5 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Address extends Model
 {
-    //
+    protected $fillable = [
+        'user_id', 'label', 'first_name', 'last_name', 'phone', 'address_line_1',
+        'address_line_2', 'city', 'state', 'postal_code', 'country', 'is_default',
+    ];
+
+    protected function casts(): array
+    {
+        return ['is_default' => 'boolean'];
+    }
 }

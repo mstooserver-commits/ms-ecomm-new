@@ -1,3 +1,21 @@
+@php
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $product->name,
+        'description' => $product->short_description,
+        'image' => \App\Support\StoreMedia::url($product->images->first()?->path),
+        'sku' => $product->sku,
+        'brand' => ['@type' => 'Brand', 'name' => 'Zorrusso'],
+        'offers' => [
+            '@type' => 'Offer',
+            'priceCurrency' => 'INR',
+            'price' => $product->effectivePrice(),
+            'availability' => ($product->stock > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES) !!}</script>
 <div class="mx-auto max-w-[1200px] px-4 py-6 pb-24 sm:px-5 lg:py-10 lg:pb-10" x-data="{ zoom: false }">
     <nav class="mb-6 text-[11px] uppercase tracking-[.12em] text-black/45">
         <a href="{{ route('home') }}">Home</a>
@@ -55,11 +73,13 @@
 
             <ul class="mb-5 space-y-1.5 text-[13px] text-black/75">
                 <li>Free shipping to India for orders over ₹{{ number_format(config('shop.free_shipping_threshold'), 0) }}</li>
-                <li>Phone cases, charging and matching accessories</li>
+                <li>{{ $product->fabric ? 'Fabric: '.$product->fabric : 'Fabric details on request' }}</li>
+                <li>{{ $product->stitching_type ? 'Stitching: '.$product->stitching_type : 'Stitching options available' }}</li>
+                <li>{{ ($product->variants->sum('stock') ?: $product->stock) > 0 ? 'In stock' : 'Currently unavailable' }}</li>
             </ul>
 
             @if($product->variants->isNotEmpty())
-                <p class="mb-3 text-[12px] font-semibold uppercase tracking-[.14em]">Choose your finish</p>
+                <p class="mb-3 text-[12px] font-semibold uppercase tracking-[.14em]">Size and colour</p>
                 <div class="mb-5 grid gap-2">
                     @foreach($product->variants as $variant)
                         @php $label = trim(($variant->color ?: '').' '.($variant->size ?: '')) ?: 'Standard'; @endphp
@@ -85,7 +105,14 @@
             </div>
             @error('quantity') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror
 
-            <button type="button" wire:click="addToCart" wire:loading.attr="disabled" class="btn-dark mb-3 w-full">Add to cart — ₹{{ number_format($product->effectivePrice(), 0) }}</button>
+            <form wire:submit="checkDelivery" class="mb-4 flex gap-2">
+                <input wire:model="pincode" inputmode="numeric" maxlength="6" placeholder="PIN code" class="w-32 border border-[#732E3E]/20 px-3 py-2 text-sm">
+                <button type="submit" class="text-[12px] uppercase tracking-[.12em] text-[#732E3E]">Check delivery</button>
+            </form>
+            @if($deliveryMessage)<p class="mb-4 text-sm text-[#312420]/70">{{ $deliveryMessage }}</p>@endif
+            @error('pincode') <p class="mb-3 text-sm text-[#732E3E]">{{ $message }}</p> @enderror
+
+            <button type="button" wire:click="addToCart" wire:loading.attr="disabled" class="btn-dark mb-3 w-full">Add to bag — ₹{{ number_format($product->effectivePrice(), 0) }}</button>
             <button type="button" wire:click="buyNow" wire:loading.attr="disabled" class="btn-light mb-3 w-full">Buy now</button>
             @if($cartMessage)<p class="mb-3 text-sm">{{ $cartMessage }}</p>@endif
 
@@ -156,7 +183,12 @@
                     <summary class="flex cursor-pointer list-none items-center justify-between text-[12px] font-semibold uppercase tracking-[.14em]">
                         <span>Shipping</span><span class="text-lg font-normal group-open:hidden">+</span><span class="hidden text-lg font-normal group-open:inline">−</span>
                     </summary>
-                    <div class="mt-3 text-sm leading-7 text-black/70">{{ $product->shipping_info ?: 'Delivery across India. Free shipping on orders over ₹'.number_format(config('shop.free_shipping_threshold'), 0).'.' }}</div>
+                    <div class="mt-3 space-y-3 text-sm leading-7 text-black/70">
+                        <p>{{ $product->shipping_info ?: 'Delivery across India. Free shipping on orders over ₹'.number_format(config('shop.free_shipping_threshold'), 0).'.' }}</p>
+                        @if($product->wash_care)<p><strong class="font-medium text-black">Wash care.</strong> {{ $product->wash_care }}</p>@endif
+                        <p><strong class="font-medium text-black">Size chart.</strong></p>
+                        <p class="whitespace-pre-line">{{ $product->size_guide ?: "XS 32 · S 34 · M 36 · L 38 · XL 40 · XXL 42 · Custom" }}</p>
+                    </div>
                 </details>
                 @if($product->specifications)
                     <details class="group border-b border-black/10 py-4">
@@ -180,8 +212,8 @@
 
             <div class="mt-6 border-t border-black/10">
                 @foreach([
-                    ['Precise fit', 'Shaped for the device you already carry, without extra bulk.'],
-                    ['Protection with style', 'A finish made to be seen, with coverage that stays slim.'],
+                    ['Fabric', $product->fabric ?: 'Listed on the piece'],
+                    ['Occasion', $product->occasion ?: 'Festive and everyday'],
                     ['Ships across India', 'Free delivery on orders over ₹'.number_format(config('shop.free_shipping_threshold'), 0).'.'],
                 ] as [$title, $copy])
                     <div class="border-b border-black/10 py-4">

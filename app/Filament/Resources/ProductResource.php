@@ -75,6 +75,10 @@ class ProductResource extends Resource
                                                     Forms\Components\TextInput::make('name')->required(),
                                                     Forms\Components\TextInput::make('slug')->required(),
                                                 ]),
+                                            Forms\Components\Select::make('subcategory_id')
+                                                ->relationship('subcategory', 'name')
+                                                ->searchable()
+                                                ->preload(),
                                             Forms\Components\Select::make('vendor_id')
                                                 ->label('Supplier')
                                                 ->relationship('vendor', 'name')
@@ -102,6 +106,8 @@ class ProductResource extends Resource
                                             ->label('Trending'),
                                         Forms\Components\Toggle::make('is_new_arrival')
                                             ->label('New arrival'),
+                                        Forms\Components\Toggle::make('is_best_seller')
+                                            ->label('Best seller'),
                                     ]),
                             ]),
 
@@ -127,14 +133,19 @@ class ProductResource extends Resource
                         Forms\Components\Tabs\Tab::make('Options')
                             ->icon('heroicon-o-swatch')
                             ->schema([
-                                Forms\Components\Section::make('Furniture options')
-                                    ->description('Add the sizes and finishes visitors can enquire about.')
+                                Forms\Components\Section::make('Fabric and fit')
                                     ->schema([
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('fabric')->placeholder('Cotton silk'),
+                                            Forms\Components\TextInput::make('occasion')->placeholder('Festive'),
+                                            Forms\Components\TextInput::make('stitching_type')->placeholder('Stitched, unstitched, custom'),
+                                            Forms\Components\Textarea::make('wash_care')->rows(2),
+                                        ]),
                                         Forms\Components\TagsInput::make('available_sizes')
-                                            ->placeholder('6 ft, 8 seater, King size'),
+                                            ->placeholder('XS, S, M, L, XL, XXL, Custom'),
                                         Forms\Components\TagsInput::make('available_colors')
-                                            ->label('Available finishes / colours')
-                                            ->placeholder('Walnut, Natural Oak, Beige'),
+                                            ->label('Colours')
+                                            ->placeholder('Ivory, Maroon'),
                                     ]),
                             ]),
 

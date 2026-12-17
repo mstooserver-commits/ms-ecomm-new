@@ -44,7 +44,7 @@ class BannerResource extends Resource
                 ]),
                 Forms\Components\Section::make('Settings')->columns(3)->schema([
                     Forms\Components\Select::make('placement')
-                        ->options(['hero' => 'Homepage Hero', 'promo' => 'Promo Strip'])
+                        ->options(['hero' => 'Homepage hero', 'promo' => 'Promotional banner'])
                         ->default('hero')
                         ->required(),
                     Forms\Components\Toggle::make('is_active')->default(true),

@@ -22,7 +22,7 @@ class SitemapController extends Controller
         });
 
         Category::active()->select('slug', 'updated_at')->each(function ($c) use ($urls) {
-            $urls->push(['loc' => route('shop', ['category' => $c->slug]), 'priority' => '0.7']);
+            $urls->push(['loc' => route('shop.category', $c->slug), 'priority' => '0.7']);
         });
 
         Blog::where('is_published', true)->select('slug', 'updated_at')->each(function ($b) use ($urls) {

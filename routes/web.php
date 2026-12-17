@@ -6,6 +6,8 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\RazorpayWebhookController;
+use App\Http\Controllers\ShipBestWebhookController;
 use App\Http\Controllers\SitemapController;
 use App\Livewire\Store\CartPage;
 use App\Livewire\Store\CheckoutPage;
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomePage::class)->name('home');
 Route::get('/shop', ShopPage::class)->name('shop');
+Route::get('/shop/{categorySlug}', ShopPage::class)->name('shop.category')->where('categorySlug', '[a-z0-9\-]+');
 Route::get('/collections/all', ShopPage::class)->name('collections.all');
 Route::get('/collections/{collection:slug}', ShopPage::class)->name('collections.show');
 Route::get('/products/{product:slug}', ProductShow::class)->name('products.show');
@@ -39,17 +42,17 @@ Route::get('/pages/view-materials', [PageController::class, 'materials'])->name(
 Route::redirect('/pages/contact', '/contact', 301);
 Route::redirect('/pages/custom-furniture', '/custom-furniture', 301);
 Route::post('/inquiries', [InquiryController::class, 'store'])->middleware('throttle:10,1')->name('inquiries.store');
+Route::post('/webhooks/razorpay', RazorpayWebhookController::class)->middleware('throttle:120,1')->name('webhooks.razorpay');
+Route::post('/webhooks/shipbest', ShipBestWebhookController::class)->middleware('throttle:120,1')->name('webhooks.shipbest');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 
-Route::view('account', 'account.dashboard')->middleware(['auth', 'verified'])->name('account');
+Route::get('account', \App\Livewire\Store\AccountPage::class)->middleware(['auth', 'verified'])->name('account');
 
-Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+Route::redirect('dashboard', '/account')->name('dashboard');
 
 Route::view('profile', 'profile')
     ->middleware(['auth'])

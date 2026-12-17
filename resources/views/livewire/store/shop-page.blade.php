@@ -1,8 +1,8 @@
 <div class="mx-auto max-w-[1200px] px-4 py-8 sm:px-5 lg:py-12" x-data="{ filters: false }">
     <div class="max-w-3xl">
-        <h1 class="text-3xl font-semibold sm:text-5xl">{{ $sale ? 'Clearance' : ($currentCategory?->name ?? 'All products') }}</h1>
-        <p class="mt-4 max-w-2xl text-[15px] leading-7 text-black/70">
-            {{ $currentCategory?->description ?: 'Precise-fit cases, charging and matching accessories. '.$products->total().' pieces ready to ship across India.' }}
+        <h1 class="font-display text-4xl sm:text-6xl">{{ $sale ? 'Sale' : ($currentCategory?->name ?? 'The edit') }}</h1>
+        <p class="mt-4 max-w-2xl text-[15px] leading-7 text-[#312420]/70">
+            {{ $currentCategory?->description ?: 'Ethnic suits, festive sets and accessories. '.$products->total().' pieces.' }}
         </p>
     </div>
 
@@ -73,12 +73,45 @@
                         </select>
                     </div>
                 @endif
-                @if($devices->isNotEmpty())
+                @if($subcategories->isNotEmpty())
                     <div>
-                        <label for="device-filter" class="text-[12px] font-semibold uppercase tracking-[.14em]">Device model / size</label>
-                        <select id="device-filter" wire:model.live="device" class="mt-3 w-full border border-black/15 bg-white px-3 py-2.5 text-sm">
-                            <option value="">All models</option>
-                            @foreach($devices as $item)
+                        <label for="subcategory-filter" class="text-[12px] font-semibold uppercase tracking-[.14em]">Subcategory</label>
+                        <select id="subcategory-filter" wire:model.live="subcategory" class="mt-3 w-full border border-black/15 bg-white px-3 py-2.5 text-sm">
+                            <option value="">All</option>
+                            @foreach($subcategories as $item)
+                                <option value="{{ $item->slug }}">{{ $item->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+                @if($sizes->isNotEmpty())
+                    <div>
+                        <p class="text-[12px] font-semibold uppercase tracking-[.14em]">Size</p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button type="button" wire:click="$set('size', null)" class="border px-3 py-2 text-xs {{ $size ? 'border-black/15' : 'border-[#732E3E] bg-[#732E3E] text-white' }}">All</button>
+                            @foreach($sizes as $item)
+                                <button type="button" wire:click="$set('size', '{{ $item }}')" class="border px-3 py-2 text-xs {{ $size === $item ? 'border-[#732E3E] bg-[#732E3E] text-white' : 'border-black/15' }}">{{ $item }}</button>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+                @if($fabrics->isNotEmpty())
+                    <div>
+                        <label for="fabric-filter" class="text-[12px] font-semibold uppercase tracking-[.14em]">Fabric</label>
+                        <select id="fabric-filter" wire:model.live="fabric" class="mt-3 w-full border border-black/15 bg-white px-3 py-2.5 text-sm">
+                            <option value="">All fabrics</option>
+                            @foreach($fabrics as $item)
+                                <option value="{{ $item }}">{{ $item }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
+                @if($occasions->isNotEmpty())
+                    <div>
+                        <label for="occasion-filter" class="text-[12px] font-semibold uppercase tracking-[.14em]">Occasion</label>
+                        <select id="occasion-filter" wire:model.live="occasion" class="mt-3 w-full border border-black/15 bg-white px-3 py-2.5 text-sm">
+                            <option value="">All occasions</option>
+                            @foreach($occasions as $item)
                                 <option value="{{ $item }}">{{ $item }}</option>
                             @endforeach
                         </select>
@@ -110,4 +143,20 @@
             </div>
         </aside>
     </div>
+
+    @if($preview)
+        <div class="fixed inset-0 z-[80] grid place-items-center p-4">
+            <button type="button" class="absolute inset-0 bg-[#312420]/50" wire:click="closePreview" aria-label="Close preview"></button>
+            <div class="relative grid w-full max-w-3xl bg-white md:grid-cols-2">
+                <img src="{{ \App\Support\StoreMedia::url($preview->images->first()?->path) }}" alt="{{ $preview->name }}" class="aspect-[3/4] w-full object-cover">
+                <div class="p-6">
+                    <p class="eyebrow text-[#B59360]">{{ $preview->category?->name }}</p>
+                    <h2 class="font-display mt-2 text-3xl">{{ $preview->name }}</h2>
+                    <p class="mt-3 text-sm leading-6 text-[#312420]/70">{{ $preview->short_description }}</p>
+                    <p class="mt-4 font-semibold">₹{{ number_format($preview->effectivePrice(), 0) }}</p>
+                    <a href="{{ route('products.show', $preview) }}" class="btn-dark mt-6">View piece</a>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

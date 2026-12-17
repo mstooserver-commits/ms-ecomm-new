@@ -21,12 +21,12 @@ class PageController extends Controller
 
     public function customFurniture()
     {
-        return view('pages.custom-furniture');
+        return redirect()->route('contact');
     }
 
     public function materials()
     {
-        return view('pages.materials');
+        return redirect()->route('about');
     }
 
     public function about()

@@ -18,6 +18,7 @@ class Product extends Model implements HasMedia
     protected $fillable = [
         'vendor_id', 'brand_id', 'category_id', 'subcategory_id', 'name', 'slug', 'sku',
         'short_description', 'description', 'specifications', 'shipping_info', 'size_guide',
+        'fabric', 'occasion', 'stitching_type', 'wash_care',
         'price', 'compare_at_price', 'cost_price', 'stock', 'low_stock_threshold',
         'available_sizes', 'available_colors', 'is_active', 'is_featured', 'is_trending',
         'is_new_arrival', 'is_best_seller', 'is_flash_sale', 'flash_sale_ends_at', 'flash_sale_price',

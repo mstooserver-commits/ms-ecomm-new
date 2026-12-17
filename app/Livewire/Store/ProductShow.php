@@ -9,6 +9,7 @@ use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Wishlist;
 use App\Services\CartService;
+use App\Services\ShipBestService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -23,6 +24,16 @@ class ProductShow extends Component
     public int $selectedImage = 0;
 
     public ?string $cartMessage = null;
+
+    public string $pincode = '';
+
+    public ?string $deliveryMessage = null;
+
+    public int $reviewRating = 5;
+
+    public string $reviewTitle = '';
+
+    public string $reviewBody = '';
 
     public function mount(Product $product): void
     {
@@ -69,7 +80,7 @@ class ProductShow extends Component
     public function addToCart(CartService $cart): void
     {
         if ($this->product->variants->isNotEmpty() && ! $this->variantId) {
-            $this->addError('variantId', 'Please select an available finish.');
+            $this->addError('variantId', 'Please choose a size and colour.');
             return;
         }
 
@@ -106,6 +117,40 @@ class ProductShow extends Component
         }
 
         return (int) ($this->product->variants->firstWhere('id', $this->variantId)?->stock ?? 0);
+    }
+
+    public function checkDelivery(ShipBestService $shipping): void
+    {
+        $this->validate(['pincode' => 'required|digits:6']);
+        $result = $shipping->serviceability($this->pincode);
+        $this->deliveryMessage = $result['message'];
+    }
+
+    public function submitReview(): void
+    {
+        if (! Auth::check()) {
+            $this->redirect(route('login'), navigate: true);
+
+            return;
+        }
+
+        $this->validate([
+            'reviewRating' => 'required|integer|min:1|max:5',
+            'reviewTitle' => 'nullable|string|max:120',
+            'reviewBody' => 'required|string|min:10|max:1000',
+        ]);
+
+        Review::create([
+            'product_id' => $this->product->id,
+            'user_id' => Auth::id(),
+            'rating' => $this->reviewRating,
+            'title' => $this->reviewTitle,
+            'body' => $this->reviewBody,
+            'is_approved' => false,
+        ]);
+
+        $this->reset(['reviewTitle', 'reviewBody']);
+        $this->cartMessage = 'Thank you. Your review will appear after approval.';
     }
 
     public function toggleWishlist(): void
@@ -151,6 +196,9 @@ class ProductShow extends Component
             'inWishlist' => Auth::check() && Wishlist::where('user_id', Auth::id())->where('product_id', $this->product->id)->exists(),
             'whatsappNumber' => Setting::valueFor('whatsapp_number', config('shop.whatsapp_number') ?: '910000000000'),
             'faqs' => Faq::where('is_active', true)->orderBy('sort_order')->limit(5)->get(),
-        ])->layout('layouts.store');
+        ])->layout('layouts.store', [
+            'title' => $this->product->meta_title ?: $this->product->name.' | Zorrusso',
+            'metaDescription' => $this->product->meta_description ?: $this->product->short_description,
+        ]);
     }
 }

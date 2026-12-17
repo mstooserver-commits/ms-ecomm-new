@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Collection;
 use App\Models\Product;
+use App\Models\Subcategory;
 use App\Models\Wishlist;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
@@ -50,12 +51,44 @@ class ShopPage extends Component
     public ?string $color = null;
 
     #[Url]
-    public ?string $device = null;
+    public ?string $size = null;
 
-    public function mount(?Collection $collection = null): void
+    #[Url]
+    public ?string $subcategory = null;
+
+    #[Url]
+    public ?string $fabric = null;
+
+    #[Url]
+    public ?string $occasion = null;
+
+    public ?int $previewId = null;
+
+    public function mount(?Collection $collection = null, ?string $categorySlug = null): void
     {
         if ($collection) {
             $this->collection = $collection->slug;
+        }
+
+        if ($categorySlug) {
+            $this->category = $categorySlug;
+        }
+    }
+
+    public function preview(int $productId): void
+    {
+        $this->previewId = $productId;
+    }
+
+    public function closePreview(): void
+    {
+        $this->previewId = null;
+    }
+
+    public function updated(string $property): void
+    {
+        if ($property !== 'previewId') {
+            $this->resetPage();
         }
     }
 
@@ -86,7 +119,7 @@ class ShopPage extends Component
 
     public function clearFilters(): void
     {
-        $this->reset(['search', 'category', 'brand', 'sort', 'min', 'max', 'stock', 'sale', 'collection', 'color', 'device']);
+        $this->reset(['search', 'category', 'brand', 'sort', 'min', 'max', 'stock', 'sale', 'collection', 'color', 'size', 'subcategory', 'fabric', 'occasion']);
         $this->resetPage();
     }
 
@@ -120,7 +153,17 @@ class ShopPage extends Component
             });
         }
 
-        if ($this->category) {
+        if ($this->category === 'new-arrivals') {
+            $query->where(function ($q) {
+                $q->where('is_new_arrival', true)
+                    ->orWhereHas('category', fn ($category) => $category->where('slug', 'new-arrivals'));
+            });
+        } elseif ($this->category === 'sale') {
+            $query->where(function ($q) {
+                $q->where(fn ($sale) => $sale->whereNotNull('compare_at_price')->whereColumn('compare_at_price', '>', 'price'))
+                    ->orWhereHas('category', fn ($category) => $category->where('slug', 'sale'));
+            });
+        } elseif ($this->category) {
             $query->whereHas('category', fn ($q) => $q->where('slug', $this->category));
         }
 
@@ -152,8 +195,20 @@ class ShopPage extends Component
             $query->whereHas('variants', fn ($q) => $q->where('color', $this->color)->where('is_active', true));
         }
 
-        if ($this->device) {
-            $query->whereHas('variants', fn ($q) => $q->where('size', $this->device)->where('is_active', true));
+        if ($this->size) {
+            $query->whereHas('variants', fn ($q) => $q->where('size', $this->size)->where('is_active', true));
+        }
+
+        if ($this->subcategory) {
+            $query->whereHas('subcategory', fn ($q) => $q->where('slug', $this->subcategory));
+        }
+
+        if ($this->fabric) {
+            $query->where('fabric', $this->fabric);
+        }
+
+        if ($this->occasion) {
+            $query->where('occasion', $this->occasion);
         }
 
         $query = match ($this->sort) {
@@ -170,7 +225,11 @@ class ShopPage extends Component
             'brands' => Brand::where('is_active', true)->orderBy('name')->get(),
             'collections' => Collection::where('is_active', true)->orderBy('sort_order')->get(),
             'colors' => \App\Models\ProductVariant::query()->where('is_active', true)->whereNotNull('color')->distinct()->orderBy('color')->pluck('color'),
-            'devices' => \App\Models\ProductVariant::query()->where('is_active', true)->whereNotNull('size')->distinct()->orderBy('size')->pluck('size'),
+            'sizes' => \App\Models\ProductVariant::query()->where('is_active', true)->whereNotNull('size')->distinct()->orderBy('size')->pluck('size'),
+            'fabrics' => Product::active()->whereNotNull('fabric')->distinct()->orderBy('fabric')->pluck('fabric'),
+            'occasions' => Product::active()->whereNotNull('occasion')->distinct()->orderBy('occasion')->pluck('occasion'),
+            'subcategories' => Subcategory::active()->when($this->category, fn ($q) => $q->whereHas('category', fn ($category) => $category->where('slug', $this->category)))->orderBy('name')->get(),
+            'preview' => $this->previewId ? Product::active()->with(['images', 'variants', 'category'])->find($this->previewId) : null,
             'currentCategory' => $this->category
                 ? Category::active()->where('slug', $this->category)->first()
                 : null,

@@ -32,7 +32,7 @@ class VariantsRelationManager extends RelationManager
             Forms\Components\ColorPicker::make('color_hex'),
             Forms\Components\TextInput::make('price')
                 ->numeric()
-                ->prefix('$')
+                ->prefix('₹')
                 ->helperText('Leave empty to use product base price'),
             Forms\Components\TextInput::make('stock')
                 ->numeric()
